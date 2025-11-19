@@ -1,338 +1,404 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<title>Interactive Table App</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<style>
-html, body {
-    height: 100dvh; /* full dynamic viewport height on mobile */
-    margin: 0;
-    padding: 0;
-    font-family: "Comic Sans MS", cursive, sans-serif;
-    background: #fefcf0;
-    color: #333;
-}
+    <meta charset="UTF-8">
+    <title>Persistent Table with JSON Modal Upload</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            font-family: "Comic Sans MS", cursive, sans-serif;
+            background: #fefcf0;
+        }
 
-/* Full-height flex layout */
-body {
-    display: flex;
-    flex-direction: column;
-    padding: 10px;
-}
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+        }
 
-/* Theme button */
-#themeBtn {
-    margin-bottom: 10px;
-}
+        .container {
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
 
-/* Search input */
-#searchInput {
-    margin-bottom: 10px;
-}
+        .card {
+            background: #fff9e6;
+            border: 2px dashed #f5d76e;
+            border-radius: 0.8rem;
+            box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
 
-/* Table container */
-.table-container {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    margin-bottom: 10px;
-}
+        .theme-toggle {
+            text-align: left;
+            margin-bottom: 15px;
+        }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
+        .btn-primary {
+            background: #f7d794;
+            border: 2px solid #f5b041;
+            color: #333;
+            font-weight: bold;
+        }
 
-th, td {
-    border: 1px solid #f5d76e;
-    padding: 12px 8px;
-    text-align: left;
-    font-size: 18px;
-}
+        .btn-primary:hover {
+            background: #f5b041;
+            color: #fff;
+        }
 
-th {
-    background: #fff9e6;
-}
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
 
-tr {
-    background: #fff7e6;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
+        th,
+        td {
+            border: 1px solid #f5d76e;
+            padding: 8px;
+            text-align: left;
+            vertical-align: middle;
+        }
 
-tr:hover {
-    background-color: #fff1c9;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
+        th {
+            background: #fff7e6;
+            font-weight: bold;
+        }
 
-.delete-btn {
-    background: transparent;
-    border: none;
-    color: #e55039;
-    font-weight: bold;
-    font-size: 1.4rem;
-    cursor: pointer;
-}
+        tr {
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
 
-.delete-btn:hover {
-    color: #ff3b30;
-}
+        tr:hover {
+            background-color: #fff1c9;
+            transform: scale(1.01);
+        }
 
-input[type="checkbox"] {
-    transform: scale(1.5);
-    margin: 0 8px;
-}
+        .delete-btn {
+            border: none;
+            background: transparent;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #e55039;
+            transition: color 0.3s ease;
+        }
 
-/* Textarea */
-#elementTextbox {
-    flex: 0 0 auto;
-    width: 100%;
-    min-height: 100px;
-    margin-bottom: 10px;
-    padding: 12px;
-    font-size: 18px;
-    resize: none;
-}
+        .delete-btn:hover {
+            color: #ff3b30;
+        }
 
-/* Buttons */
-#buttonsContainer {
-    flex: 0 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-}
+        input[type="checkbox"] {
+            transform: scale(1.2);
+            cursor: pointer;
+        }
 
-#buttonsContainer button {
-    flex: 1 1 auto;
-    min-width: 120px;
-}
+        #searchInput {
+            margin-bottom: 10px;
+        }
 
-/* Modal adjustments */
-.modal-dialog {
-    max-width: 90%;
-}
+        .textarea-buttons {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-.modal textarea {
-    font-size: 16px;
-    padding: 8px;
-}
+        form input[type="text"],
+        form input[type="number"] {
+            margin-right: 10px;
+        }
 
-/* Mobile adjustments */
-@media (max-width: 768px) {
-    #buttonsContainer { flex-direction: column; }
-    .btn { width: 100%; }
-    #elementTextbox { font-size: 16px; padding: 10px; }
-}
+        /* Make table scrollable and full height */
+        .table-container {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
 
-/* Very small screens: card-style table */
-@media (max-width: 480px) {
-    table, thead, tbody, th, td, tr { display: block; width: 100%; }
-    tr { margin-bottom: 12px; border: 1px solid #f5d76e; border-radius: 8px; background:#fff7e6; padding: 8px; }
-    th { display: none; }
-    td { display: flex; justify-content: space-between; padding: 6px 0; font-size: 16px; }
-    td:before { font-weight: bold; content: attr(data-label); flex: 1; }
-    .delete-btn { font-size: 1.2rem; }
-    input[type="checkbox"] { transform: scale(1.3); margin: 0 5px; }
-}
-</style>
+        #outputBox {
+            flex: 0 0 auto;
+            width: 100%;
+            min-height: 100px;
+            resize: none;
+            margin-bottom: 10px;
+        }
+
+        #buttonsContainer {
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .textarea-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
+    <div class="container">
+        <div class="card">
+            <div class="theme-toggle">
+                <button class="btn btn-primary" onclick="toggleTheme()">Switch Theme</button>
+            </div>
 
-<div class="d-flex justify-content-start">
-    <button class="btn btn-primary" id="themeBtn">Switch Theme</button>
-</div>
+            <h5 class="card-title">Element Table</h5>
 
-<input type="text" id="searchInput" class="form-control" placeholder="Search elements..." oninput="searchTable()">
+            <input type="text" id="searchInput" class="form-control" placeholder="Search..." oninput="filterTable()">
 
-<div class="table-container table-responsive">
-    <table id="elementTable">
-        <thead>
-            <tr>
-                <th>Element</th>
-                <th>Cena</th>
-                <th>Akcija</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody></tbody>
-    </table>
-</div>
+            <form class="d-flex mb-3" onsubmit="addItem(event)">
+                <input type="text" id="nameInput" class="form-control me-2" placeholder="Element Name" required>
+                <input type="number" id="priceInput" class="form-control me-2" placeholder="Cena" required>
+                <button class="btn btn-primary" type="submit">Add</button>
+            </form>
 
-<textarea id="elementTextbox" placeholder="Clicked elements will appear here..."></textarea>
+            <div class="table-container">
+                <table id="elementTable">
+                    <thead>
+                        <tr>
+                            <th>Element</th>
+                            <th>Cena</th>
+                            <th>Akcija</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows will be added here -->
+                    </tbody>
+                </table>
+            </div>
 
-<div id="buttonsContainer">
-    <button class="btn btn-primary" onclick="copyTextbox()">Copy</button>
-    <button class="btn btn-secondary" onclick="clearTextbox()">Clear All</button>
-    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">Upload JSON</button>
-</div>
+            <textarea id="outputBox" class="form-control"
+                placeholder="Clicked items appear here..."></textarea>
 
-<!-- Modal -->
-<div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content rounded-3 shadow">
-      <div class="modal-header">
-        <h5 class="modal-title">Upload List JSON</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <textarea id="uploadTextarea" class="form-control" rows="8" placeholder='Paste JSON here'></textarea>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button class="btn btn-primary" onclick="submitUpload()">Upload</button>
-      </div>
+            <div class="textarea-buttons" id="buttonsContainer">
+                <button class="btn btn-primary" onclick="copyToClipboard()">Copy Textbox</button>
+                <button class="btn btn-primary" onclick="clearTextbox()">Clear Textbox</button>
+                <button class="btn btn-primary" onclick="copyListJSON()">Copy List JSON</button>
+                <button class="btn btn-primary" onclick="openJSONModal()">Upload JSON Text</button>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-// Theme switching
-let currentTheme = 0;
-const themes = ["paper-theme","ocean-theme","sunset-theme","aurora-theme"];
-document.getElementById("themeBtn").onclick = () => {
-    document.body.classList.remove(...themes);
-    currentTheme = (currentTheme + 1) % themes.length;
-    document.body.classList.add(themes[currentTheme]);
-};
+    <!-- JSON Upload Modal -->
+    <div class="modal fade" id="jsonModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-3 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title">Upload JSON Text</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="jsonInput" class="form-control" rows="8"
+                        placeholder='Paste JSON array here...'></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" onclick="uploadJSONFromText()">Upload</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-// Storage
-function saveToStorage() {
-    const data = [];
-    document.querySelectorAll("#elementTable tbody tr").forEach(tr => {
-        const name = tr.querySelector("td:nth-child(1) span").textContent;
-        const price = tr.querySelector("td:nth-child(2) span").textContent;
-        const checked = tr.querySelector("td:nth-child(3) input").checked;
-        data.push({name, price, checked});
-    });
-    localStorage.setItem("elements", JSON.stringify(data));
-}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const STORAGE_KEY = "persistentTableList";
+        const themes = ["paper-theme"];
+        let currentThemeIndex = 0;
 
-function loadFromStorage() {
-    const data = JSON.parse(localStorage.getItem("elements")||"[]");
-    data.forEach(d => appendRow(d.name,d.price,d.checked));
-}
+        window.onload = () => {
+            const savedItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            savedItems.forEach(item => appendRow(item.name, item.price, item.checked));
+        };
 
-// Table row
-function appendRow(name, price, checked) {
-    const tbody = document.querySelector("#elementTable tbody");
-    const tr = document.createElement("tr");
+        function toggleTheme() {
+            document.body.classList.remove(...themes);
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+            document.body.classList.add(themes[currentThemeIndex]);
+        }
 
-    const tdName = document.createElement("td");
-    tdName.setAttribute("data-label","Element");
-    const spanName = document.createElement("span");
-    spanName.textContent = name;
-    spanName.ondblclick = e => { e.stopPropagation(); editCell(tdName,"name"); };
-    spanName.onclick = e => e.stopPropagation();
-    tdName.appendChild(spanName);
-    tr.appendChild(tdName);
+        function addItem(event) {
+            event.preventDefault();
+            const name = document.getElementById("nameInput").value.trim();
+            const price = document.getElementById("priceInput").value.trim();
+            if (!name || !price) return;
+            appendRow(name, price, false);
+            document.getElementById("nameInput").value = "";
+            document.getElementById("priceInput").value = "";
+            saveToStorage();
+        }
 
-    const tdPrice = document.createElement("td");
-    tdPrice.setAttribute("data-label","Cena");
-    const spanPrice = document.createElement("span");
-    spanPrice.textContent = price;
-    spanPrice.ondblclick = e => { e.stopPropagation(); editCell(tdPrice,"price"); };
-    spanPrice.onclick = e => e.stopPropagation();
-    tdPrice.appendChild(spanPrice);
-    tr.appendChild(tdPrice);
+        function appendRow(name, price, checked) {
+            const tbody = document.getElementById("elementTable").querySelector("tbody");
+            const tr = document.createElement("tr");
 
-    const tdCheckbox = document.createElement("td");
-    tdCheckbox.setAttribute("data-label","Akcija");
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = checked;
-    checkbox.onclick = e => { e.stopPropagation(); saveToStorage(); };
-    tdCheckbox.appendChild(checkbox);
-    tr.appendChild(tdCheckbox);
+            // Column 1: Name
+            const tdName = document.createElement("td");
+            const spanName = document.createElement("span");
+            spanName.textContent = name;
+            spanName.ondblclick = e => { e.stopPropagation(); editCell(tdName, "name"); };
+            spanName.onclick = e => e.stopPropagation();
+            tdName.appendChild(spanName);
+            tr.appendChild(tdName);
 
-    const tdDelete = document.createElement("td");
-    const delBtn = document.createElement("button");
-    delBtn.textContent = "×";
-    delBtn.className = "delete-btn";
-    delBtn.onclick = e => { e.stopPropagation(); tr.remove(); saveToStorage(); };
-    tdDelete.appendChild(delBtn);
-    tr.appendChild(tdDelete);
+            // Column 2: Price
+            const tdPrice = document.createElement("td");
+            const spanPrice = document.createElement("span");
+            spanPrice.textContent = price;
+            spanPrice.ondblclick = e => { e.stopPropagation(); editCell(tdPrice, "price"); };
+            spanPrice.onclick = e => e.stopPropagation();
+            tdPrice.appendChild(spanPrice);
+            tr.appendChild(tdPrice);
 
-    tr.onclick = e => {
-        if(e.target===checkbox || e.target===delBtn || e.target.tagName==="SPAN") return;
-        const text = tdName.querySelector("span").textContent + " - " +
-                     tdPrice.querySelector("span").textContent + " RSD" +
-                     (checkbox.checked ? " (A)" : "");
-        appendToTextbox(text);
-    };
+            // Column 3: Checkbox
+            const tdCheckbox = document.createElement("td");
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = checked;
+            checkbox.onclick = e => { e.stopPropagation(); saveToStorage(); };
+            tdCheckbox.appendChild(checkbox);
+            tr.appendChild(tdCheckbox);
 
-    tbody.appendChild(tr);
-}
+            // Column 4: Delete button
+            const tdDelete = document.createElement("td");
+            const delBtn = document.createElement("button");
+            delBtn.textContent = "×";
+            delBtn.className = "delete-btn";
+            delBtn.onclick = e => { e.stopPropagation(); tr.remove(); saveToStorage(); };
+            tdDelete.appendChild(delBtn);
+            tr.appendChild(tdDelete);
 
-// Editing cells
-function editCell(td,field){
-    const span = td.querySelector("span");
-    if(!span) return;
-    const oldValue = span.textContent;
-    const input = document.createElement("input");
-    input.type = field==="price"?"number":"text";
-    input.value = oldValue;
-    input.className="form-control";
-    td.textContent="";
-    td.appendChild(input);
-    input.focus();
-    const save = ()=> {
-        const newValue = input.value.trim()||oldValue;
-        const newSpan = document.createElement("span");
-        newSpan.textContent = newValue;
-        newSpan.ondblclick = e=>{e.stopPropagation(); editCell(td,field);};
-        newSpan.onclick = e=>e.stopPropagation();
-        td.textContent="";
-        td.appendChild(newSpan);
-        saveToStorage();
-    };
-    input.addEventListener("blur",save);
-    input.addEventListener("keydown",e=>{
-        if(e.key==="Enter"||e.key==="Escape") save();
-    });
-}
+            // Row click handler (clicking anywhere else in the row)
+            tr.onclick = e => {
+                const text = name + " - " + price + " RSD" + (checkbox.checked ? " (A)" : "");
+                appendToTextbox(text);
+            };
 
-// Textarea functions
-function appendToTextbox(text){
-    const tb = document.getElementById("elementTextbox");
-    tb.value += (tb.value? "\n":"") + text;
-}
-function clearTextbox(){ document.getElementById("elementTextbox").value=""; }
-function copyTextbox(){
-    const tb = document.getElementById("elementTextbox");
-    tb.select();
-    navigator.clipboard.writeText(tb.value).then(()=>alert("Copied!"));
-}
+            tbody.appendChild(tr);
+        }
 
-// Search
-function searchTable(){
-    const q = document.getElementById("searchInput").value.toLowerCase();
-    document.querySelectorAll("#elementTable tbody tr").forEach(tr=>{
-        const name = tr.querySelector("td:nth-child(1) span").textContent.toLowerCase();
-        const price = tr.querySelector("td:nth-child(2) span").textContent.toLowerCase();
-        tr.style.display = (name.includes(q)||price.includes(q))?"":"none";
-    });
-}
+        function editCell(td, field) {
+            const span = td.querySelector("span");
+            if (!span) return;
 
-// Upload modal
-function submitUpload(){
-    const raw = document.getElementById("uploadTextarea").value;
-    if(!raw.trim()) return;
-    try{
-        const data = JSON.parse(raw);
-        if(!Array.isArray(data)) throw new Error();
-        document.querySelector("#elementTable tbody").innerHTML="";
-        data.forEach(d=>appendRow(d.name,d.price,d.checked));
-        saveToStorage();
-        bootstrap.Modal.getInstance(document.getElementById("uploadModal")).hide();
-    }catch{
-        alert("Invalid JSON format. Expected array of {name, price, checked}.");
-    }
-}
+            const oldValue = span.textContent;
+            const input = document.createElement("input");
+            input.type = field === "price" ? "number" : "text";
+            input.value = oldValue;
+            input.className = "form-control";
 
-window.onload = loadFromStorage;
-</script>
+            td.textContent = "";
+            td.appendChild(input);
+            input.focus();
+
+            const save = () => {
+                const newValue = input.value.trim() || oldValue;
+                const newSpan = document.createElement("span");
+                newSpan.textContent = newValue;
+                newSpan.ondblclick = e => { e.stopPropagation(); editCell(td, field); };
+                newSpan.onclick = e => e.stopPropagation();
+                td.textContent = "";
+                td.appendChild(newSpan);
+                saveToStorage();
+            };
+
+            input.addEventListener("blur", save);
+            input.addEventListener("keydown", e => {
+                if (e.key === "Enter") save();
+                if (e.key === "Escape") save();
+            });
+        }
+
+        function appendToTextbox(text) {
+            const box = document.getElementById("outputBox");
+            box.value += text + "\n";
+        }
+
+        function copyToClipboard() {
+            const box = document.getElementById("outputBox");
+            box.select();
+            box.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(box.value);
+            alert("Copied to clipboard!");
+        }
+
+        function clearTextbox() {
+            document.getElementById("outputBox").value = "";
+        }
+
+        function copyListJSON() {
+            const tbody = document.getElementById("elementTable").querySelector("tbody");
+            const data = [...tbody.rows].map(tr => ({
+                name: tr.cells[0].textContent,
+                price: tr.cells[1].textContent,
+                checked: tr.cells[2].querySelector("input").checked
+            }));
+            const jsonStr = JSON.stringify(data, null, 2);
+            navigator.clipboard.writeText(jsonStr);
+            alert("List copied as JSON!");
+        }
+
+        function saveToStorage() {
+            const tbody = document.getElementById("elementTable").querySelector("tbody");
+            const items = [...tbody.rows].map(tr => ({
+                name: tr.cells[0].textContent,
+                price: tr.cells[1].textContent,
+                checked: tr.cells[2].querySelector("input").checked
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        }
+
+        function filterTable() {
+            const query = document.getElementById("searchInput").value.toLowerCase();
+            const tbody = document.getElementById("elementTable").querySelector("tbody");
+            [...tbody.rows].forEach(tr => {
+                const name = tr.cells[0].textContent.toLowerCase();
+                tr.style.display = name.includes(query) ? "" : "none";
+            });
+        }
+
+        function openJSONModal() {
+            const modal = new bootstrap.Modal(document.getElementById("jsonModal"));
+            modal.show();
+        }
+
+        function uploadJSONFromText() {
+            const text = document.getElementById("jsonInput").value.trim();
+            if (!text) return;
+            try {
+                const data = JSON.parse(text);
+                if (!Array.isArray(data)) throw new Error();
+                const tbody = document.getElementById("elementTable").querySelector("tbody");
+                tbody.innerHTML = "";
+                data.forEach(item => appendRow(item.name, item.price, item.checked));
+                saveToStorage();
+                bootstrap.Modal.getInstance(document.getElementById("jsonModal")).hide();
+            } catch {
+                alert("Invalid JSON text");
+            }
+        }
+    </script>
 </body>
+
 </html>
