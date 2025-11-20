@@ -7,11 +7,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        html, body {
+        html,
+        body {
             height: 100dvh;
             margin: 0;
             padding: 0;
-            font-family: "Comic Sans MS", cursive, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             background: #fefcf0;
         }
 
@@ -105,6 +106,18 @@
             cursor: pointer;
         }
 
+        /* Center the Cena column */
+        td:nth-child(2),
+        th:nth-child(2) {
+            text-align: center;
+        }
+
+        /* Center checkboxes */
+        td:nth-child(3),
+        th:nth-child(3) {
+            text-align: center;
+        }
+
         #searchInput {
             margin-bottom: 10px;
         }
@@ -125,7 +138,13 @@
         .table-container {
             flex: 1 1 auto;
             overflow-y: auto;
+            overflow-x: auto;
             margin-bottom: 10px;
+        }
+
+        /* Disable horizontal scroll on hover */
+        .table-container:hover {
+            overflow-x: hidden;
         }
 
         #outputBox {
@@ -151,6 +170,11 @@
 
             .btn {
                 width: 100%;
+            }
+
+            /* Bigger X icon on mobile */
+            .delete-btn {
+                font-size: 1.8rem;
             }
         }
     </style>
@@ -189,8 +213,7 @@
                 </table>
             </div>
 
-            <textarea id="outputBox" class="form-control"
-                placeholder="Clicked items appear here..."></textarea>
+            <textarea id="outputBox" class="form-control" placeholder="Clicked items appear here..."></textarea>
 
             <div class="textarea-buttons" id="buttonsContainer">
                 <button class="btn btn-primary" onclick="copyToClipboard()">Copy Textbox</button>
@@ -253,7 +276,6 @@
             const tbody = document.getElementById("elementTable").querySelector("tbody");
             const tr = document.createElement("tr");
 
-            // Column 1: Name
             const tdName = document.createElement("td");
             const spanName = document.createElement("span");
             spanName.textContent = name;
@@ -262,7 +284,6 @@
             tdName.appendChild(spanName);
             tr.appendChild(tdName);
 
-            // Column 2: Price
             const tdPrice = document.createElement("td");
             const spanPrice = document.createElement("span");
             spanPrice.textContent = price;
@@ -271,7 +292,6 @@
             tdPrice.appendChild(spanPrice);
             tr.appendChild(tdPrice);
 
-            // Column 3: Checkbox
             const tdCheckbox = document.createElement("td");
             const checkbox = document.createElement("input");
             checkbox.type = "checkbox";
@@ -280,7 +300,6 @@
             tdCheckbox.appendChild(checkbox);
             tr.appendChild(tdCheckbox);
 
-            // Column 4: Delete button
             const tdDelete = document.createElement("td");
             const delBtn = document.createElement("button");
             delBtn.textContent = "×";
@@ -289,7 +308,6 @@
             tdDelete.appendChild(delBtn);
             tr.appendChild(tdDelete);
 
-            // Row click handler (clicking anywhere else in the row)
             tr.onclick = e => {
                 const text = name + " - " + price + " RSD" + (checkbox.checked ? " (A)" : "");
                 appendToTextbox(text);
