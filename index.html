@@ -252,6 +252,10 @@
 
         window.onload = () => {
             const savedItems = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+            savedItems.sort((a, b) => {
+                return a.name.localeCompare(b.name);
+            });
+
             savedItems.forEach(item => appendRow(item.name, item.price, item.checked));
         };
 
